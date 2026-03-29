@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#7c3aed">
+<title>🐾 Color Safari!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap');
+
+  :root {
+    --purple: #7c3aed;
+    --pink: #ec4899;
+    --yellow: #fbbf24;
+    --green: #22c55e;
+    --red: #ef4444;
+    --bg: #fff8ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, #fce7f3 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, #dbeafe 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, #dcfce7 0%, transparent 55%),
+      radial-gradient(ellipse at 10% 70%, #fef9c3 0%, transparent 45%);
+    z-index: 0;
+    animation: bgShift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    0% { opacity: 1; }
+    100% { opacity: 0.6; }
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; align-items: center; min-height: 100dvh; padding: 20px 16px 32px; }
+  .screen.active { display: flex; }
+
+  /* ── HOME SCREEN ── */
+  #home-screen {
+    justify-content: center;
+    gap: 0;
+    text-align: center;
+  }
+
+  .safari-logo {
+    font-size: 90px;
+    line-height: 1;
+    animation: float 3s ease-in-out infinite;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.15));
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .game-title {
+    font-size: clamp(36px, 10vw, 56px);
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 12px 0 4px;
+    line-height: 1.1;
+    text-shadow: none;
+  }
+
+  .game-subtitle {
+    font-size: 18px;
+    color: #6b7280;
+    font-weight: 700;
+    margin-bottom: 32px;
+  }
+
+  .animal-parade {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    font-size: 32px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .animal-parade span {
+    display: inline-block;
+    animation: parade 2s ease-in-out infinite;
+  }
+
+  .animal-parade span:nth-child(1) { animation-delay: 0s; }
+  .animal-parade span:nth-child(2) { animation-delay: 0.2s; }
+  .animal-parade span:nth-child(3) { animation-delay: 0.4s; }
+  .animal-parade span:nth-child(4) { animation-delay: 0.6s; }
+  .animal-parade span:nth-child(5) { animation-delay: 0.8s; }
+  .animal-parade span:nth-child(6) { animation-delay: 1.0s; }
+
+  @keyframes parade {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-8px) rotate(-5deg); }
+    75% { transform: translateY(-4px) rotate(5deg); }
+  }
+
+  .btn-play {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 18px 56px;
+    font-size: 24px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(124,58,237,0.45), 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-play:active { transform: scale(0.95); box-shadow: 0 2px 10px rgba(124,58,237,0.3); }
+
+  .how-to {
+    margin-top: 28px;
+    background: white;
+    border-radius: 20px;
+    padding: 16px 24px;
+    max-width: 340px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .how-to p {
+    font-size: 15px;
+    color: #374151;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  .how-to .emoji-tip { font-size: 20px; }
+
+  /* ── GAME SCREEN ── */
+  #game-screen { gap: 14px; }
+
+  .top-bar {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .stat-pill {
+    background: white;
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1f2937;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 500px;
+    height: 10px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .prompt-card {
+    background: white;
+    border-radius: 24px;
+    padding: 16px 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  .prompt-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+
+  .prompt-color-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .big-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }
+
+  .color-word {
+    font-size: clamp(26px, 7vw, 34px);
+    font-weight: 900;
+    color: #1f2937;
+    text-transform: capitalize;
+  }
+
+  /* ── ANIMAL GRID ── */
+  .animal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .animal-card {
+    background: white;
+    border-radius: 24px;
+    padding: 18px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    border: 4px solid transparent;
+    transition: transform 0.12s;
+    position: relative;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .animal-card:active { transform: scale(0.96); }
+
+  .animal-card.correct {
+    border-color: #22c55e;
+    background: #f0fdf4;
+    animation: bounceCard 0.45s ease;
+  }
+
+  .animal-card.wrong {
+    border-color: #ef4444;
+    background: #fef2f2;
+    animation: shakeCard 0.35s ease;
+  }
+
+  .animal-card.reveal-correct {
+    border-color: #22c55e;
+    background: #f0fdf4;
+  }
+
+  @keyframes bounceCard {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.12); }
+    65% { transform: scale(0.96); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shakeCard {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+    75% { transform: translateX(-7px); }
+  }
+
+  .card-emoji {
+    font-size: clamp(52px, 13vw, 68px);
+    line-height: 1;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+  }
+
+  .card-name {
+    font-size: clamp(15px, 4vw, 18px);
+    font-weight: 800;
+    color: #1f2937;
+  }
+
+  .card-strip {
+    width: 80%;
+    height: 8px;
+    border-radius: 999px;
+    margin-top: 10px;
+  }
+
+  /* ── FEEDBACK OVERLAY ── */
+  .feedback-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .feedback-overlay.show { opacity: 1; }
+
+  .feedback-emoji {
+    font-size: 100px;
+    animation: popFeedback 0.5s ease forwards;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.2));
+  }
+
+  .feedback-text {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    margin-top: 8px;
+    animation: popFeedback 0.5s ease 0.1s both;
+  }
+
+  @keyframes popFeedback {
+    0% { transform: scale(0.2) rotate(-10deg); opacity: 0; }
+    60% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 199;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    border-radius: 3px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-30px) rotate(0deg) scale(1); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(110vh) rotate(800deg) scale(0.5); opacity: 0; }
+  }
+
+  /* ── NEXT BUTTON ── */
+  .btn-next {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 44px;
+    font-size: 20px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(124,58,237,0.4);
+    transition: transform 0.1s;
+    display: none;
+    margin-top: 4px;
+  }
+
+  .btn-next.visible { display: block; animation: slideUp 0.3s ease; }
+  .btn-next:active { transform: scale(0.96); }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* ── END SCREEN ── */
+  #end-screen { justify-content: center; text-align: center; gap: 18px; }
+
+  .trophy { font-size: 90px; animation: float 3s ease-in-out infinite; }
+
+  .end-title {
+    font-size: 38px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .end-score-card {
+    background: white;
+    border-radius: 24px;
+    padding: 20px 32px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+
+  .end-score-card .big-num {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--purple);
+    line-height: 1;
+  }
+
+  .end-score-card .label {
+    font-size: 16px;
+    font-weight: 800;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .stars-row {
+    font-size: 40px;
+    letter-spacing: 4px;
+  }
+
+  .end-message {
+    font-size: 20px;
+    font-weight: 800;
+    color: #374151;
+    max-width: 320px;
+  }
+
+  .end-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  .btn-secondary {
+    background: white;
+    color: var(--purple);
+    border: 3px solid var(--purple);
+    border-radius: 999px;
+    padding: 12px 30px;
+    font-size: 17px;
+    font-weight: 900;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+
+  .btn-secondary:active { transform: scale(0.96); }
+
+  /* ── ROUND LABEL ── */
+  .round-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: -4px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="screen active">
+    <div class="safari-logo">🦁</div>
+    <div class="game-title">Color Safari!</div>
+    <div class="game-subtitle">Learn Colors with Animals 🌈</div>
+    <div class="animal-parade">
+      <span>🐘</span><span>🦋</span><span>🐸</span><span>🦩</span><span>🦊</span><span>🐬</span>
+    </div>
+    <button class="btn-play" onclick="startGame()">Let's Play! 🎮</button>
+    <div class="how-to">
+      <p>
+        <span class="emoji-tip">👆</span> Tap the animal that matches the color shown!<br><br>
+        <span class="emoji-tip">🌟</span> Get it right to earn stars!<br><br>
+        <span class="emoji-tip">❤️</span> You have 3 lives — good luck!
+      </p>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="top-bar">
+      <div class="stat-pill">⭐ <span id="score-display">0</span></div>
+      <div class="stat-pill">🔥 Lv.<span id="level-display">1</span></div>
+      <div class="stat-pill" id="lives-display">❤️❤️❤️</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="round-label" id="round-label">Round 1 of 6</div>
+
+    <div class="prompt-card">
+      <div class="prompt-label">Find the animal that is...</div>
+      <div class="prompt-color-row">
+        <div class="big-dot" id="big-dot"></div>
+        <div class="color-word" id="color-word">red</div>
+      </div>
+    </div>
+
+    <div class="animal-grid" id="animal-grid"></div>
+
+    <button class="btn-next" id="next-btn" onclick="nextRound()">Next ➡️</button>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="screen">
+    <div class="trophy" id="trophy-emoji">🏆</div>
+    <div class="end-title" id="end-title">Amazing!</div>
+    <div class="stars-row" id="stars-row">⭐⭐⭐</div>
+    <div class="end-score-card">
+      <div class="big-num" id="final-score">0</div>
+      <div class="label">Stars Collected</div>
+    </div>
+    <div class="end-message" id="end-message">You're a Color Safari champion!</div>
+    <div class="end-btns">
+      <button class="btn-play" onclick="startGame()">Play Again 🎮</button>
+      <button class="btn-secondary" onclick="showHome()">🏠 Home</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- OVERLAYS -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-emoji" id="feedback-emoji">🎉</div>
+  <div class="feedback-text" id="feedback-text">Amazing!</div>
+</div>
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+const ANIMALS = [
+  { emoji:'🐘', name:'Elephant', color:'gray',   hex:'#9ca3af' },
+  { emoji:'🐼', name:'Panda',    color:'gray',   hex:'#9ca3af' },
+  { emoji:'🦝', name:'Raccoon',  color:'gray',   hex:'#9ca3af' },
+  { emoji:'🦁', name:'Lion',     color:'yellow', hex:'#fbbf24' },
+  { emoji:'🐥', name:'Chick',    color:'yellow', hex:'#fbbf24' },
+  { emoji:'🦆', name:'Duck',     color:'yellow', hex:'#fbbf24' },
+  { emoji:'🐝', name:'Bee',      color:'yellow', hex:'#fbbf24' },
+  { emoji:'🐸', name:'Frog',     color:'green',  hex:'#4ade80' },
+  { emoji:'🐊', name:'Croc',     color:'green',  hex:'#4ade80' },
+  { emoji:'🐛', name:'Caterpillar',color:'green',hex:'#4ade80' },
+  { emoji:'🦜', name:'Parrot',   color:'green',  hex:'#4ade80' },
+  { emoji:'🦩', name:'Flamingo', color:'pink',   hex:'#f472b6' },
+  { emoji:'🐙', name:'Octopus',  color:'pink',   hex:'#f472b6' },
+  { emoji:'🌸', name:'Blossom',  color:'pink',   hex:'#f472b6' },
+  { emoji:'🦋', name:'Butterfly',color:'blue',   hex:'#60a5fa' },
+  { emoji:'🐬', name:'Dolphin',  color:'blue',   hex:'#60a5fa' },
+  { emoji:'🦚', name:'Peacock',  color:'blue',   hex:'#60a5fa' },
+  { emoji:'🐡', name:'Blowfish', color:'blue',   hex:'#60a5fa' },
+  { emoji:'🦊', name:'Fox',      color:'orange', hex:'#fb923c' },
+  { emoji:'🐠', name:'Clownfish',color:'orange', hex:'#fb923c' },
+  { emoji:'🦀', name:'Crab',     color:'orange', hex:'#fb923c' },
+  { emoji:'🐓', name:'Rooster',  color:'red',    hex:'#f87171' },
+  { emoji:'🦜', name:'Macaw',    color:'red',    hex:'#f87171' },
+  { emoji:'🐞', name:'Ladybug',  color:'red',    hex:'#f87171' },
+  { emoji:'🐻', name:'Bear',     color:'brown',  hex:'#a16207' },
+  { emoji:'🐿️', name:'Chipmunk',color:'brown',  hex:'#a16207' },
+];
+
+const COLORS = ['gray','yellow','green','pink','blue','orange','red','brown'];
+
+const CORRECT_PHRASES = ['Amazing!','Great job!','You got it!','Superstar!','Wonderful!','So smart!'];
+const WRONG_PHRASES   = ['Try again!','Oops!','Almost!','Keep going!'];
+
+let score=0, lives=3, level=1, round=0, answered=false, correctAnimal=null;
+const MAX_ROUNDS = 6;
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showHome(){ showScreen('home-screen'); }
+
+function startGame(){
+  score=0; lives=3; level=1; round=0;
+  updateStats();
+  showScreen('game-screen');
+  newQuestion();
+}
+
+function updateStats(){
+  document.getElementById('score-display').textContent = score;
+  document.getElementById('level-display').textContent = level;
+  const h = '❤️'.repeat(lives) + (lives<3?'🖤'.repeat(3-lives):'');
+  document.getElementById('lives-display').textContent = h;
+}
+
+function newQuestion(){
+  answered=false;
+  document.getElementById('next-btn').classList.remove('visible');
+  round++;
+  document.getElementById('round-label').textContent = `Round ${round} of ${MAX_ROUNDS}`;
+  document.getElementById('progress-fill').style.width = ((round-1)/MAX_ROUNDS*100)+'%';
+
+  const color = COLORS[Math.floor(Math.random()*COLORS.length)];
+  const pool  = ANIMALS.filter(a=>a.color===color);
+  if(!pool.length){ newQuestion(); return; }
+
+  correctAnimal = pool[Math.floor(Math.random()*pool.length)];
+  const distractors = shuffle(ANIMALS.filter(a=>a.color!==color)).slice(0,3);
+  const options = shuffle([correctAnimal,...distractors]);
+
+  document.getElementById('big-dot').style.background   = correctAnimal.hex;
+  document.getElementById('color-word').textContent      = color;
+
+  const grid = document.getElementById('animal-grid');
+  grid.innerHTML = '';
+  options.forEach(animal=>{
+    const card = document.createElement('div');
+    card.className='animal-card';
+    card.innerHTML=`
+      <div class="card-emoji">${animal.emoji}</div>
+      <div class="card-name">${animal.name}</div>
+      <div class="card-strip" style="background:${animal.hex}"></div>`;
+    card.addEventListener('click',()=>handleAnswer(card,animal));
+    grid.appendChild(card);
+  });
+}
+
+function handleAnswer(card, animal){
+  if(answered) return;
+  answered=true;
+  const ok = animal===correctAnimal;
+
+  if(ok){
+    card.classList.add('correct');
+    score += level*10;
+    showFeedback('🎉', CORRECT_PHRASES[Math.floor(Math.random()*CORRECT_PHRASES.length)]);
+    spawnConfetti();
+  } else {
+    card.classList.add('wrong');
+    lives=Math.max(0,lives-1);
+    showFeedback('😅', WRONG_PHRASES[Math.floor(Math.random()*WRONG_PHRASES.length)]);
+    document.querySelectorAll('.animal-card').forEach(c=>{
+      if(c.querySelector('.card-name').textContent===correctAnimal.name)
+        c.classList.add('reveal-correct');
+    });
+  }
+
+  updateStats();
+
+  if(lives===0){ setTimeout(endGame,900); return; }
+  if(round>=MAX_ROUNDS){ setTimeout(endGame,900); return; }
+
+  document.getElementById('next-btn').classList.add('visible');
+}
+
+function nextRound(){
+  if(round>=MAX_ROUNDS){
+    level++;
+    round=0;
+    document.getElementById('level-display').textContent=level;
+  }
+  newQuestion();
+}
+
+function endGame(){
+  const pct = score / (MAX_ROUNDS * level * 10);
+  let trophy='🏆', title='Amazing!', msg='You are a Color Safari champion!', stars='⭐⭐⭐';
+  if(lives===0){
+    trophy='🦁'; title='Good Try!'; msg='Practice makes perfect — play again!'; stars='⭐';
+  } else if(score < MAX_ROUNDS*5){
+    trophy='🐾'; title='Nice Job!'; msg='You\'re learning so fast!'; stars='⭐⭐';
+  }
+  document.getElementById('trophy-emoji').textContent  = trophy;
+  document.getElementById('end-title').textContent     = title;
+  document.getElementById('end-message').textContent   = msg;
+  document.getElementById('stars-row').textContent     = stars;
+  document.getElementById('final-score').textContent   = score;
+  showScreen('end-screen');
+  spawnConfetti();
+}
+
+function showFeedback(emoji, text){
+  const overlay = document.getElementById('feedback-overlay');
+  document.getElementById('feedback-emoji').textContent = emoji;
+  document.getElementById('feedback-text').textContent  = text;
+  overlay.classList.add('show');
+  setTimeout(()=>overlay.classList.remove('show'), 750);
+}
+
+function spawnConfetti(){
+  const container = document.getElementById('confetti-container');
+  const colors=['#f87171','#fb923c','#fbbf24','#4ade80','#60a5fa','#f472b6','#a78bfa','#34d399'];
+  for(let i=0;i<36;i++){
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    const size=8+Math.random()*10;
+    p.style.cssText=`
+      left:${Math.random()*100}vw;
+      top:-20px;
+      width:${size}px;
+      height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>.5?'50%':'3px'};
+      animation-duration:${0.9+Math.random()*1.4}s;
+      animation-delay:${Math.random()*0.5}s;
+    `;
+    container.appendChild(p);
+    setTimeout(()=>p.remove(),2500);
+  }
+}
+</script>
+</body>
+</html>
